@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kedaikopimsub</title>
+ <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: lightgray;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .container {
+            background-color: white;
+            width: 450px;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid gray;
+        }
+
+        h2 {
+            text-align: center;
+            color: navy
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            color: black;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid gray;
+        }
+
+        button {
+            background-color: blue;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: darkblue;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: gray;
+            color: white;
+        }
+
+        th, td {
+            border: 1px solid gray;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .info {
+            margin-top: 10px;
+            font-weight: bold;
+            text-align: right;
+            color: black;
+        }
+
+        .reset {
+            background-color: red;
+        }
+
+        .reset:hover {
+            background-color: darkred;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Kedai Kopi Mas Ubed</h2>
+
+    <label>Menu Kopi</label>
+    <select id="menuKopi">
+        <option value="12000">Kopi Hitam - Rp12.000</option>
+        <option value="15000">Kopi Susu - Rp15.000</option>
+        <option value="18000">Kopi Gula Aren - Rp18.000</option>
+        <option value="20000">Kopi Latte Lokal - Rp20.000</option>
+        <option value="22000">Kopi Coklat - Rp22.000</option>
+    </select>
+
+    <label>Jumlah Beli</label>
+    <input type="number" id="jumlahBeli" value="1" min="1">
+
+    <button onclick="tambahBelanja()">Tambah ke Transaksi</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nama Menu</th>
+                <th>Jumlah</th>
+                <th>Subtotal</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="tabelBelanja"></tbody>
+    </table>
+
+    <div class="info">
+        Total Belanja: Rp <span id="totalBelanja">0</span>
+    </div>
+
+    <label>Uang Bayar</label>
+    <input type="number" id="uangBayar" placeholder="Masukkan uang pembeli">
+
+    <button onclick="hitungKembalian()">Hitung Kembalian</button>
+
+    <div class="info">
+        Kembalian: Rp <span id="uangKembalian">0</span>
+    </div>
+
+    <button class="reset" onclick="resetTransaksi()">Reset Transaksi</button>
+</div>
+
+<script>
+    let totalBelanja = 0;
+
+    function tambahBelanja() {
+        const menu = document.getElementById("menuKopi");
+        const jumlah = parseInt(document.getElementById("jumlahBeli").value);
+        const harga = parseInt(menu.value);
+        const namaMenu = menu.options[menu.selectedIndex].text.split(" - ")[0];
+
+        if (jumlah <= 0) {
+            alert("Jumlah beli tidak valid");
+            return;
+        }
+
+        const subtotal = harga * jumlah;
+        totalBelanja += subtotal;
+
+        const baris = document.createElement("tr");
+        baris.innerHTML = `
+            <td>${namaMenu}</td>
+            <td>${jumlah}</td>
+            <td>Rp ${subtotal}</td>
+            <td><button onclick="hapusBelanja(this, ${subtotal})">Hapus</button></td>
+        `;
+
+        document.getElementById("tabelBelanja").appendChild(baris);
+        document.getElementById("totalBelanja").innerText = totalBelanja;
+    }
+
+    function hapusBelanja(tombol, subtotal) {
+        tombol.parentElement.parentElement.remove();
+        totalBelanja -= subtotal;
+        document.getElementById("totalBelanja").innerText = totalBelanja;
+    }
+
+    function hitungKembalian() {
+        const uang = parseInt(document.getElementById("uangBayar").value);
+
+        if (isNaN(uang) || uang < totalBelanja) {
+            alert("Uang bayar tidak mencukupi");
+            return;
+        }
+
+        const kembalian = uang - totalBelanja;
+        document.getElementById("uangKembalian").innerText = kembalian;
+    }
+
+    function resetTransaksi() {
+        document.getElementById("tabelBelanja").innerHTML = "";
+        document.getElementById("totalBelanja").innerText = 0;
+        document.getElementById("uangBayar").value = "";
+        document.getElementById("uangKembalian").innerText = 0;
+        totalBelanja = 0;
+    }
+</script>
+
+</body>
+</html>
